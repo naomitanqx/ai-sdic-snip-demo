@@ -4,9 +4,12 @@ One backend, two clients, three orphan branches — assembled here as Git submod
 
 ```
 snip-demo (main)
-├── backend/    ← Bun server   (branch: backend)
-├── frontend/   ← Angular 19   (branch: frontend)
-└── cli/        ← Node CLI      (branch: cli)
+├── backend/    ← Bun server        (branch: backend)
+├── frontend/   ← Angular 19        (branch: frontend)
+├── cli/        ← Node CLI           (branch: cli)
+├── bundle/     ← generated output   (branch: bundle)  ← do not edit
+└── scripts/
+    └── build-bundle.mjs  ← assembles bundle/
 ```
 
 ## Architecture
@@ -34,12 +37,13 @@ All responses include open CORS headers (`Access-Control-Allow-Origin: *`).
 
 ## Branch-per-layer layout
 
-| Branch     | Contents                                           |
-|------------|----------------------------------------------------|
-| `backend`  | `server.js`, `package.json`, `README.md`           |
-| `frontend` | Angular 19 app (`src/`, `angular.json`, …)        |
-| `cli`      | `cli.js`, wrappers (`snip`, `snip.cmd`, `snip.ps1`), `package.json` |
-| `main`     | This file + `.gitmodules` — no source code         |
+| Branch     | Contents                                                              |
+|------------|-----------------------------------------------------------------------|
+| `backend`  | `server.js`, `package.json`, `README.md`                             |
+| `frontend` | Angular 19 app (`src/`, `angular.json`, …)                           |
+| `cli`      | `cli.js`, wrappers (`snip`, `snip.cmd`, `snip.ps1`), `package.json`  |
+| `bundle`   | Generated output — do not edit; produced by `scripts/build-bundle.mjs` |
+| `main`     | `README.md`, `.gitmodules`, `scripts/` — no application source       |
 
 Each branch is an **orphan** (no shared history). The `main` branch only stores
 submodule pointers; it has no application code of its own.
@@ -155,3 +159,25 @@ git add .
 git commit -m "chore: bump all submodules"
 git push
 ```
+
+## Bundle build
+
+The `bundle` branch is **generated output** — never edit it by hand.
+
+```bash
+# Rebuild bundle from the current branch tips (local only):
+node scripts/build-bundle.mjs
+
+# Rebuild and push bundle + main:
+node scripts/build-bundle.mjs --push
+```
+
+The script (`scripts/build-bundle.mjs`):
+1. Updates `backend`, `frontend`, and `cli` submodules to their remote branch tips
+2. Runs `npm install` + `ng build` in `frontend/`
+3. Copies `server.js`, `cli.js`, and the Angular build into `bundle/`
+4. Writes `bundle/.env` (`PUBLIC_DIR=./public`), `bundle/package.json`, `Dockerfile`, `.dockerignore`, and `railway.json`
+5. Commits inside `bundle/` and bumps the superproject pointer — both guarded against empty commits (safe no-op when nothing changed)
+6. Pushes `bundle` branch + `main` only when run with `--push`
+
+The resulting `bundle/` can be deployed as-is with `bun start`, via Docker, or on Railway.
