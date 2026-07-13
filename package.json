@@ -1,0 +1,8 @@
+{
+  "name": "snip-bundle",
+  "version": "1.0.0",
+  "description": "Snip URL shortener — self-contained bundle (backend + frontend)",
+  "scripts": {
+    "start": "bun server.js"
+  }
+}
