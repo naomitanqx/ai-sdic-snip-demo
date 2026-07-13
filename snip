@@ -1,0 +1,3 @@
+#!/bin/sh
+# Unix wrapper — forward all arguments to cli.js
+exec node "$(dirname "$0")/cli.js" "$@"

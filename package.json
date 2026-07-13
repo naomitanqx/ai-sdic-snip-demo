@@ -1,0 +1,15 @@
+{
+  "name": "snip-cli",
+  "version": "1.0.0",
+  "description": "Tiny URL shortener CLI — zero npm dependencies",
+  "main": "cli.js",
+  "bin": {
+    "snip": "./cli.js"
+  },
+  "scripts": {
+    "snip": "node cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
