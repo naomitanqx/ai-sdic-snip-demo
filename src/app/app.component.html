@@ -1,0 +1,72 @@
+<main>
+  <h1>Snip</h1>
+
+  <section class="card">
+    <h2>Shorten a URL</h2>
+    <form (submit)="submit($any($event))">
+      <div class="input-row">
+        <input
+          type="url"
+          placeholder="https://example.com/your/long/url"
+          [value]="url()"
+          (input)="url.set($any($event.target).value)"
+          autocomplete="off"
+          aria-label="URL to shorten"
+        />
+        <button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Shortening…' : 'Shorten' }}
+        </button>
+      </div>
+
+      @if (urlError()) {
+        <p class="msg error" role="alert">{{ urlError() }}</p>
+      }
+      @if (submitError()) {
+        <p class="msg error" role="alert">{{ submitError() }}</p>
+      }
+    </form>
+
+    @if (newLink(); as link) {
+      <div class="msg success" role="status">
+        Short link created:&nbsp;
+        <a [href]="link.shortUrl" target="_blank" rel="noopener noreferrer">{{ link.shortUrl }}</a>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>All Links</h2>
+    @if (links().length === 0) {
+      <p class="empty">No links yet.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Original URL</th>
+              <th>Hits</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (link of links(); track link.code) {
+              <tr>
+                <td>
+                  <a [href]="link.shortUrl" target="_blank" rel="noopener noreferrer">
+                    {{ link.code }}
+                  </a>
+                </td>
+                <td class="url-cell">
+                  <a [href]="link.url" target="_blank" rel="noopener noreferrer" [title]="link.url">
+                    {{ link.url }}
+                  </a>
+                </td>
+                <td class="hits">{{ link.hits }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
